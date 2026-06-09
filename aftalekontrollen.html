@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aftalekontrollen</title>
+  <style>
+    :root {
+      --bg: #151b22;
+      --bg-2: #202832;
+      --panel: #26303a;
+      --panel-2: #1e252d;
+      --paper: #f0e6d0;
+      --paper-2: #fff9ea;
+      --ink: #1f2428;
+      --text: #f7f1e7;
+      --muted: #c5bdad;
+      --line: rgba(255, 247, 230, 0.18);
+      --blue: #315b86;
+      --blue-2: #203f63;
+      --green: #2f7d52;
+      --red: #9f3434;
+      --orange: #d18b2d;
+      --gold: #d7b56d;
+      --shadow: rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 26px 26px,
+        linear-gradient(180deg, #111820 0%, #1c232c 42%, #151a20 100%);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.58;
+    }
+
+    .app {
+      width: min(1440px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 16px 0 26px;
+    }
+
+    .header {
+      position: relative;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(31, 47, 61, 0.94), rgba(21, 28, 36, 0.96)),
+        repeating-linear-gradient(90deg, transparent 0 18px, rgba(255, 255, 255, 0.03) 18px 19px);
+      box-shadow: 0 18px 38px var(--shadow);
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: "AFTALEKONTROLLEN";
+      position: absolute;
+      right: 18px;
+      bottom: -10px;
+      color: rgba(215, 181, 109, 0.12);
+      font-weight: 900;
+      font-size: clamp(2.3rem, 8vw, 7rem);
+      letter-spacing: 0;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 4px;
+      color: #ffe3a1;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #f8d58b;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .kicker {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 58rem;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(18, 24, 31, 0.92);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text);
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .timer.warning {
+      color: #ffd27a;
+      border-color: rgba(209, 139, 45, 0.7);
+      background: rgba(145, 65, 28, 0.34);
+    }
+
+    .progress-wrapper {
+      height: 10px;
+      margin: 0 0 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f8bc0, #d7b56d);
+      transition: width 220ms ease;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.85fr) minmax(360px, 1.45fr) minmax(280px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .case-folder,
+    .document-area,
+    .decision-panel,
+    .end-screen,
+    .start-screen,
+    .review-list {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.26);
+    }
+
+    .case-folder,
+    .decision-panel {
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(38, 48, 58, 0.97), rgba(25, 33, 41, 0.97));
+    }
+
+    .case-folder h2,
+    .decision-panel h2 {
+      margin-bottom: 10px;
+      color: #ffdc94;
+      font-size: 1.15rem;
+      letter-spacing: 0;
+    }
+
+    .folder-label {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      border-radius: 5px 5px 0 0;
+      background: #c3933d;
+      color: #1d1710;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .case-meta {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .case-meta div {
+      padding: 10px;
+      border-left: 4px solid rgba(215, 181, 109, 0.7);
+      background: rgba(255, 255, 255, 0.055);
+      border-radius: 4px;
+    }
+
+    .case-meta dt {
+      color: #e8c372;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .case-meta dd {
+      margin: 2px 0 0;
+      color: var(--text);
+    }
+
+    .document-area {
+      position: relative;
+      min-height: 540px;
+      padding: 16px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 18px 18px,
+        linear-gradient(180deg, #2a2723, #1c2025);
+    }
+
+    .document-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: #ffe0a0;
+    }
+
+    .document-heading h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .document-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .document-card {
+      min-height: 170px;
+      padding: 14px;
+      border: 1px solid rgba(70, 53, 29, 0.34);
+      border-radius: 4px;
+      background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.035) 1px, transparent 1px) 0 0 / 16px 16px,
+        linear-gradient(180deg, var(--paper-2), var(--paper));
+      color: var(--ink);
+      box-shadow: 0 11px 22px rgba(0, 0, 0, 0.24);
+    }
+
+    .document-card:nth-child(2n) {
+      transform: rotate(0.7deg);
+    }
+
+    .document-card:nth-child(2n + 1) {
+      transform: rotate(-0.45deg);
+    }
+
+    .document-type {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(31, 36, 40, 0.18);
+      color: #674516;
+      font-size: 0.83rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .document-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      line-height: 1.2;
+    }
+
+    .document-card p {
+      margin: 0;
+      color: #2d3135;
+    }
+
+    .decision-panel {
+      position: sticky;
+      top: 10px;
+    }
+
+    .question {
+      padding: 12px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.22);
+      color: #fff3cf;
+      font-weight: 750;
+    }
+
+    .option-list {
+      display: grid;
+      gap: 9px;
+      margin: 12px 0;
+    }
+
+    .option-button {
+      width: 100%;
+      min-height: 58px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      background: #243240;
+      color: var(--text);
+      text-align: left;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .option-button:hover:not(:disabled),
+    .option-button:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(255, 225, 161, 0.9);
+      outline: none;
+    }
+
+    .option-button.selected {
+      border-color: #ffe1a1;
+      background: #315b86;
+      box-shadow: 0 0 0 2px rgba(255, 225, 161, 0.18);
+    }
+
+    .option-stamp {
+      display: block;
+      margin-bottom: 2px;
+      color: #ffe1a1;
+      font-weight: 900;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      color: white;
+      font-weight: 850;
+    }
+
+    .primary-button {
+      background: linear-gradient(180deg, var(--blue), var(--blue-2));
+    }
+
+    .secondary-button {
+      background: linear-gradient(180deg, #4d4638, #332e26);
+    }
+
+    .primary-button.good {
+      background: linear-gradient(180deg, #3a915f, #276742);
+    }
+
+    .secondary-button.danger {
+      background: linear-gradient(180deg, #9f3434, #6c2323);
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .feedback-box.correct {
+      border-color: rgba(77, 191, 124, 0.75);
+      background: rgba(47, 125, 82, 0.22);
+    }
+
+    .feedback-box.wrong {
+      border-color: rgba(230, 91, 91, 0.78);
+      background: rgba(159, 52, 52, 0.24);
+    }
+
+    .feedback-box h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .stamp {
+      position: absolute;
+      inset: 45% auto auto 50%;
+      z-index: 3;
+      width: min(420px, 82%);
+      padding: 13px 16px;
+      border: 5px solid currentColor;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.75);
+      font-size: clamp(1.5rem, 4vw, 2.55rem);
+      font-weight: 1000;
+      letter-spacing: 0;
+      text-align: center;
+      text-transform: uppercase;
+      transform: translate(-50%, -50%) rotate(-8deg);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+
+    .stamp.correct {
+      color: #177143;
+    }
+
+    .stamp.wrong {
+      color: #a32727;
+    }
+
+    .hint-box {
+      margin-top: 12px;
+      padding: 11px;
+      border: 1px dashed rgba(255, 210, 122, 0.8);
+      border-radius: 6px;
+      background: rgba(209, 139, 45, 0.18);
+      color: #ffe5ad;
+    }
+
+    .start-screen,
+    .end-screen {
+      margin-top: 14px;
+      padding: clamp(18px, 4vw, 34px);
+      background:
+        linear-gradient(135deg, rgba(39, 48, 57, 0.96), rgba(20, 27, 34, 0.96)),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 16px);
+    }
+
+    .start-grid,
+    .end-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .stat-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-card strong {
+      display: block;
+      color: #ffe1a1;
+      font-size: 1.35rem;
+      line-height: 1.15;
+    }
+
+    .review-list {
+      margin-top: 14px;
+      padding: 16px;
+      background: rgba(20, 27, 34, 0.96);
+    }
+
+    .review-item {
+      padding: 14px;
+      border-left: 4px solid var(--orange);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .review-item + .review-item {
+      margin-top: 10px;
+    }
+
+    .review-item h3 {
+      margin: 0 0 7px;
+      color: #ffe1a1;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .warning-text {
+      color: #ffd27a;
+      font-weight: 900;
+    }
+
+    @media (max-width: 1050px) {
+      .game-layout {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .decision-panel {
+        grid-column: 1 / -1;
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100% - 16px, 1440px);
+      }
+
+      .game-layout,
+      .document-grid,
+      .start-grid,
+      .end-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header::after {
+        display: none;
+      }
+
+      .status-pill {
+        width: calc(50% - 5px);
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app"></div>
+
+  <script>
+    const cases = [
+      {
+        id: 1,
+        level: "Trainee",
+        topic: "Acceptfrist",
+        title: "Stolene fra Aarhus",
+        parties: { offeror: "Møbelhuset A", offeree: "Kantine B" },
+        dates: "Tilbud 1/6, frist 15/6, accept fremme 15/6",
+        communication: "Brev og intern læsning",
+        documents: [
+          { type: "Tilbud", title: "Tilbud sendt 1/6", body: "A tilbyder B 100 stole for 10.000 kr. Acceptfrist: senest 15/6." },
+          { type: "Accept", title: "Accept modtaget 15/6", body: "B sender accept 14/6. A modtager accepten 15/6 og læser den først 16/6." }
+        ],
+        question: "Er accepten rettidig?",
+        options: [
+          { id: "a", stamp: "✅ Bindende aftale", label: "Ja, fordi accepten er kommet frem inden acceptfristens udløb." },
+          { id: "b", stamp: "🕒 Forsinket accept", label: "Nej, fordi A først læser accepten efter fristen." },
+          { id: "c", stamp: "❌ Ikke bindende aftale", label: "Nej, fordi accepten skal være sendt mindst to dage før fristen." }
+        ],
+        correctOptionId: "a",
+        rule: "Accepten skal komme frem inden acceptfristens udløb.",
+        explanation: "Accepten kom frem 15/6, og fristen udløb samme dag. Den behøver ikke at være kommet til kundskab inden fristen.",
+        hint: "Se efter, om reglen kræver komme frem eller komme til kundskab.",
+        memory: "Accept skal komme frem inden fristen."
+      },
+      {
+        id: 2,
+        level: "Trainee",
+        topic: "Kundskab",
+        title: "Brevet i postbakken",
+        parties: { offeror: "Leverandør A", offeree: "Indkøber B" },
+        dates: "Sendt 1/6, fremme 2/6, læst 3/6",
+        communication: "Brev",
+        documents: [
+          { type: "Tilbud", title: "Tilbud afsendt 1/6", body: "A lægger et skriftligt tilbud i postkassen til B." },
+          { type: "Poststempel", title: "Modtagelse og læsning", body: "B modtager brevet 2/6, men åbner og læser det først 3/6." }
+        ],
+        question: "Hvornår bliver A bundet af sit tilbud?",
+        options: [
+          { id: "a", stamp: "📬 Tilbud sendt", label: "1/6, da A sender brevet." },
+          { id: "b", stamp: "📄 Kommet frem", label: "2/6, da brevet kommer frem." },
+          { id: "c", stamp: "✅ Bindende tilbud", label: "3/6, da B læser brevet." }
+        ],
+        correctOptionId: "c",
+        rule: "Tilbudsgiver bliver bundet, når tilbuddet kommer til modtagerens kundskab.",
+        explanation: "B får først kundskab om tilbuddet 3/6. Det er tidspunktet, hvor A bliver bundet af tilbuddet.",
+        hint: "Et tilbud binder ikke kun ved afsendelse. Find tidspunktet for faktisk kundskab.",
+        memory: "Kundskab = faktisk læst eller hørt."
+      },
+      {
+        id: 3,
+        level: "Trainee",
+        topic: "Komme frem og normal kontortid",
+        title: "Mailen klokken 23.55",
+        parties: { offeror: "Eventfirma A", offeree: "Kunde B" },
+        dates: "Frist 10/5, mail sendt 10/5 kl. 23.55",
+        communication: "E-mail uden for kontortid",
+        documents: [
+          { type: "Tilbud", title: "Tilbud med frist", body: "A sender tilbud med acceptfrist 10/5." },
+          { type: "Mail", title: "Acceptmail", body: "B sender accept pr. mail 10/5 kl. 23.55. Mailen ligger på A's mailserver samme aften." },
+          { type: "Internt notat", title: "Kontortid", body: "A's kontor åbner 11/5 kl. 08.00." }
+        ],
+        question: "Hvornår regnes accepten for kommet frem?",
+        options: [
+          { id: "a", stamp: "📬 Kommet frem", label: "10/5 kl. 23.55." },
+          { id: "b", stamp: "🕒 Forsinket accept", label: "11/5 kl. 08.00." },
+          { id: "c", stamp: "🔍 Kundskab", label: "Først når A læser mailen." }
+        ],
+        correctOptionId: "b",
+        rule: "Komme frem vurderes i praksis i forhold til, hvornår modtageren normalt kan gøre sig bekendt med meddelelsen.",
+        explanation: "En mail sendt sent om aftenen regnes normalt først for kommet frem ved normal arbejdstids start næste dag.",
+        hint: "Spørgsmålet handler ikke om læsning, men om normal mulighed for at læse.",
+        memory: "Frem = afleveret, så modtageren normalt kunne læse."
+      },
+      {
+        id: 4,
+        level: "Sagsbehandler",
+        topic: "AFTL § 4, stk. 1",
+        title: "Accepten efter fristen",
+        parties: { offeror: "Grossist A", offeree: "Butik B" },
+        dates: "Acceptfrist 8/4, accept fremme 10/4",
+        communication: "Brev",
+        documents: [
+          { type: "Tilbud", title: "Tilbud til B", body: "A sender et tilbud til B med acceptfrist 8/4." },
+          { type: "Accept", title: "Sen accept", body: "B's accept kommer først frem 10/4." },
+          { type: "Vidneoplysning", title: "Ingen misforståelse", body: "Der er intet, der tyder på, at B troede accepten var rettidig." }
+        ],
+        question: "Hvad er virkningen af den forsinkede accept?",
+        options: [
+          { id: "a", stamp: "🔁 Nyt tilbud", label: "Den forsinkede accept er et nyt tilbud." },
+          { id: "b", stamp: "✅ Bindende aftale", label: "Den forsinkede accept er altid bindende for A." },
+          { id: "c", stamp: "⚖️ Aftalen ugyldig", label: "Den forsinkede accept er ugyldig og kan aldrig bruges." }
+        ],
+        correctOptionId: "a",
+        rule: "Efter AFTL § 4, stk. 1 anses forsinket accept som udgangspunkt for et nyt tilbud.",
+        explanation: "Accepten kom frem efter fristen, og der er ingen særlig grund til reklamationspligt. Derfor er den et nyt tilbud fra B.",
+        hint: "Start med hovedreglen for forsinket accept.",
+        memory: "Forsinket accept er normalt et nyt tilbud."
+      },
+      {
+        id: 5,
+        level: "Sagsbehandler",
+        topic: "AFTL § 4, stk. 2 og § 40",
+        title: "Poststemplet den ottende",
+        parties: { offeror: "Maskinhandel A", offeree: "Landmand B" },
+        dates: "Frist 8/4, sendt 8/4, fremme 10/4",
+        communication: "Post med synligt poststempel",
+        documents: [
+          { type: "Tilbud", title: "Acceptfrist", body: "A sender tilbud til B. Acceptfrist: 8/4." },
+          { type: "Poststempel", title: "Afsendt 8/4", body: "B sender accept 8/4. Brevet kommer frem 10/4, og poststemplet viser 8/4." },
+          { type: "Internt notat", title: "A reagerer ikke", body: "A arkiverer brevet uden at svare." }
+        ],
+        question: "Hvad bør A gøre, hvis A ikke vil være bundet?",
+        options: [
+          { id: "a", stamp: "❌ Ikke bindende aftale", label: "Ingenting, fordi forsinket accept aldrig binder." },
+          { id: "b", stamp: "⚠️ Kræver reklamation", label: "Reklamere uden ugrundet ophold." },
+          { id: "c", stamp: "🕒 Vente", label: "Vente og se, om B rykker." }
+        ],
+        correctOptionId: "b",
+        rule: "Hvis tilbudsgiver må indse, at acceptanten gik ud fra, at accepten var rettidig, skal tilbudsgiver reklamere uden ugrundet ophold.",
+        explanation: "Poststemplet kan vise, at B troede accepten var rettidig. Hvis A ikke vil bindes, skal A reklamere hurtigt.",
+        hint: "Se efter om A må indse, at B opfattede accepten som rettidig.",
+        memory: "Hvis modparten må indse en misforståelse, kan passivitet koste."
+      },
+      {
+        id: 6,
+        level: "Sagsbehandler",
+        topic: "AFTL § 6, stk. 1",
+        title: "Stolene til 9.000 kr.",
+        parties: { offeror: "Sælger A", offeree: "Køber B" },
+        dates: "Tilbud og svar samme dag",
+        communication: "E-mail",
+        documents: [
+          { type: "Tilbud", title: "Pris og antal", body: "A tilbyder at sælge 100 stole for 10.000 kr." },
+          { type: "Accept", title: "Svar fra B", body: "B svarer: 'Jeg accepterer, men kun til 9.000 kr.'" }
+        ],
+        question: "Hvad er B's svar?",
+        options: [
+          { id: "a", stamp: "✅ Bindende aftale", label: "En ren accept." },
+          { id: "b", stamp: "🔁 Nyt tilbud", label: "Et afslag og samtidig et nyt tilbud." },
+          { id: "c", stamp: "⚖️ Aftalen ugyldig", label: "En ugyldig viljeserklæring." }
+        ],
+        correctOptionId: "b",
+        rule: "En uoverensstemmende accept er som hovedregel et afslag og samtidig et nyt tilbud.",
+        explanation: "B ændrer prisen. Svaret stemmer derfor ikke med tilbuddet og er ikke en ren accept.",
+        hint: "Sammenlign tilbud og svar punkt for punkt.",
+        memory: "Uoverensstemmende accept er normalt afslag + nyt tilbud."
+      },
+      {
+        id: 7,
+        level: "Sagsbehandler",
+        topic: "AFTL § 6, stk. 2",
+        title: "Levering inkluderet?",
+        parties: { offeror: "Møbelgrossist A", offeree: "Café B" },
+        dates: "Tilbud og svar i samme uge",
+        communication: "E-mail",
+        documents: [
+          { type: "Tilbud", title: "100 stole for 10.000 kr.", body: "A tilbyder at sælge 100 stole for 10.000 kr. Levering er ikke nævnt." },
+          { type: "Accept", title: "B's svar", body: "B svarer: 'Jeg accepterer tilbuddet på 100 stole for 10.000 kr. inkl. levering.'" },
+          { type: "Internt notat", title: "A's viden", body: "A ved, at levering normalt ikke var inkluderet. B tror, at accepten svarer til tilbuddet. A reagerer ikke." }
+        ],
+        question: "Hvad er den korrekte vurdering?",
+        options: [
+          { id: "a", stamp: "❌ Ikke bindende aftale", label: "A kan altid ignorere svaret." },
+          { id: "b", stamp: "⚠️ Kræver reklamation", label: "A skal reklamere uden ugrundet ophold, hvis A ikke vil bindes af acceptens indhold." },
+          { id: "c", stamp: "🚫 Uden virkning", label: "B's svar er uden juridisk betydning." }
+        ],
+        correctOptionId: "b",
+        rule: "Ved uoverensstemmende accept kan tilbudsgiver få reklamationspligt, hvis acceptanten tror, at accepten er overensstemmende, og tilbudsgiver må indse det.",
+        explanation: "A må indse, at B tror, at levering er med. Hvis A vil afvise acceptens indhold, skal A reklamere hurtigt.",
+        hint: "Undersøg både uoverensstemmelsen og parternes gode eller onde tro.",
+        memory: "Passivitet kan binde, når du må indse modpartens misforståelse."
+      },
+      {
+        id: 8,
+        level: "Sagsbehandler",
+        topic: "AFTL § 7",
+        title: "Tilbagekaldelsen klokken 11.30",
+        parties: { offeror: "Konsulent A", offeree: "Virksomhed B" },
+        dates: "Tilbud fremme 10.00, tilbagekaldelse fremme 11.30, læst 12.00",
+        communication: "Bud og e-mail",
+        documents: [
+          { type: "Tilbud", title: "Tilbud på rådgivning", body: "A sender tilbud til B. Tilbuddet kommer frem til B kl. 10.00." },
+          { type: "Tilbagekaldelse", title: "Tilbagekaldelse", body: "A's tilbagekaldelse kommer frem kl. 11.30." },
+          { type: "Telefonnotat", title: "B læser tilbuddet", body: "B læser først tilbuddet kl. 12.00." }
+        ],
+        question: "Virker tilbagekaldelsen?",
+        options: [
+          { id: "a", stamp: "↩️ Tilbagekaldelse virker", label: "Ja, fordi den kommer frem inden B får kundskab til tilbuddet." },
+          { id: "b", stamp: "✅ Bindende aftale", label: "Nej, fordi tilbuddet allerede var kommet frem." },
+          { id: "c", stamp: "🔍 Kundskab først", label: "Nej, fordi tilbagekaldelse altid skal læses først." }
+        ],
+        correctOptionId: "a",
+        rule: "Tilbagekaldelse virker, hvis den kommer frem inden eller samtidig med, at løftet kommer til kundskab.",
+        explanation: "B læser tilbuddet kl. 12.00, og tilbagekaldelsen er kommet frem kl. 11.30. Den virker derfor.",
+        hint: "Hold 'komme frem' og 'komme til kundskab' adskilt.",
+        memory: "Tilbagekaldelse skal komme frem før eller samtidig med kundskab."
+      },
+      {
+        id: 9,
+        level: "Sagsbehandler",
+        topic: "AFTL § 5",
+        title: "Fortrydelsen dagen efter",
+        parties: { offeror: "Sælger A", offeree: "Køber B" },
+        dates: "Afslag 12/6, fortrydelse 13/6, frist 20/6",
+        communication: "Mail",
+        documents: [
+          { type: "Tilbud", title: "Tilbud med frist", body: "A tilbyder B at købe en vare. Acceptfrist: 20/6." },
+          { type: "Afslag", title: "Afslag 12/6", body: "B afslår tilbuddet 12/6." },
+          { type: "Accept", title: "Fortrydelse 13/6", body: "B fortryder dagen efter og vil acceptere det oprindelige tilbud." }
+        ],
+        question: "Kan B acceptere det oprindelige tilbud den 13/6?",
+        options: [
+          { id: "a", stamp: "✅ Bindende aftale", label: "Ja, fordi acceptfristen ikke er udløbet." },
+          { id: "b", stamp: "🚫 Tilbud bortfaldet", label: "Nej, fordi tilbuddet bortfaldt ved afslaget." },
+          { id: "c", stamp: "🔍 Kræver vurdering", label: "Ja, hvis A ikke har solgt varen endnu." }
+        ],
+        correctOptionId: "b",
+        rule: "Et afslået tilbud bortfalder, også selvom acceptfristen ikke er udløbet.",
+        explanation: "Da B afslår tilbuddet 12/6, kan B ikke ensidigt acceptere det oprindelige tilbud 13/6.",
+        hint: "Spørgsmålet er, hvad et afslag gør ved tilbuddet.",
+        memory: "Afslag slukker tilbuddet."
+      },
+      {
+        id: 10,
+        level: "Sagsbehandler",
+        topic: "AFTL § 9",
+        title: "Kataloget med cyklen",
+        parties: { offeror: "Butik A", offeree: "Kunde B" },
+        dates: "Katalog udsendt i juni",
+        communication: "Katalog til bred kundekreds",
+        documents: [
+          { type: "Ordrebekræftelse", title: "Katalog", body: "En butik sender et katalog til 10.000 kunder. I kataloget står: 'Cykel, 2.000 kr. Uden forbindtlighed.'" },
+          { type: "Mail", title: "Kundens besked", body: "Kunde B skriver: 'Jeg køber cyklen.'" }
+        ],
+        question: "Hvad er kataloget?",
+        options: [
+          { id: "a", stamp: "✅ Bindende tilbud", label: "Et bindende tilbud." },
+          { id: "b", stamp: "🔁 Opfordring", label: "En opfordring til at gøre tilbud." },
+          { id: "c", stamp: "📌 Accept", label: "En accept." }
+        ],
+        correctOptionId: "b",
+        rule: "Henvendelser til en bred kreds og formuleringer som 'uden forbindtlighed' taler for opfordring til at gøre tilbud.",
+        explanation: "Kataloget er ikke et bindende tilbud. Kundens besked er derfor snarere et tilbud til butikken.",
+        hint: "Se efter ordene 'uden forbindtlighed' og hvem henvendelsen retter sig til.",
+        memory: "Reklamer og kataloger er ofte opfordringer, ikke tilbud."
+      },
+      {
+        id: 11,
+        level: "Specialist",
+        topic: "Ugyldighed og svig",
+        title: "Bilen der aldrig var skadet",
+        parties: { offeror: "Sælger A", offeree: "Køber B" },
+        dates: "Oplysning før køb",
+        communication: "Mundtlig salgsoplysning",
+        documents: [
+          { type: "Vidneoplysning", title: "Sælgers udsagn", body: "Sælger fortæller køber, at bilen aldrig har været skadet." },
+          { type: "Internt notat", title: "Sælgers viden", body: "Sælger ved, at bilen tidligere har været totalskadet." },
+          { type: "Aftale", title: "Købet", body: "Køber køber bilen på baggrund af oplysningen." }
+        ],
+        question: "Hvilken juridisk problemstilling er mest relevant?",
+        options: [
+          { id: "a", stamp: "⚖️ Aftalen ugyldig", label: "Svig." },
+          { id: "b", stamp: "🕒 Forsinket accept", label: "Forsinket accept." },
+          { id: "c", stamp: "🔁 Opfordring", label: "Opfordring til tilbud." },
+          { id: "d", stamp: "📌 Fuldmagt", label: "Stillingsfuldmagt." }
+        ],
+        correctOptionId: "a",
+        rule: "Bevidst urigtige oplysninger eller fortielser kan være svig og medføre ugyldighed.",
+        explanation: "Sælger giver bevidst en urigtig oplysning, som køber lægger vægt på. Det peger på svig.",
+        hint: "Fokusér på den bevidst urigtige oplysning og dens betydning for købet.",
+        memory: "Ond tro betyder: vidste eller burde vide."
+      },
+      {
+        id: 12,
+        level: "Specialist",
+        topic: "Umyndighed",
+        title: "Knallertudstyr på kredit",
+        parties: { offeror: "Forhandler A", offeree: "Morten, 16 år" },
+        dates: "Køb på kredit",
+        communication: "Købsaftale i butik",
+        documents: [
+          { type: "Aftale", title: "Kreditkøb", body: "Morten er 16 år og køber knallertudstyr på kredit." },
+          { type: "Kravbrev", title: "Sælgers krav", body: "Sælger kræver betaling efter leveringen." },
+          { type: "Internt notat", title: "Alder", body: "Morten er mindreårig og har ikke værges samtykke." }
+        ],
+        question: "Hvad er den korrekte vurdering?",
+        options: [
+          { id: "a", stamp: "✅ Bindende aftale", label: "Aftalen er gyldig, fordi Morten selv skrev under." },
+          { id: "b", stamp: "⚖️ Aftalen ugyldig", label: "Aftalen er som udgangspunkt ugyldig, fordi Morten er umyndig og køber på kredit." },
+          { id: "c", stamp: "📌 Bindende ved levering", label: "Aftalen er altid gyldig, hvis varen er leveret." },
+          { id: "d", stamp: "⚠️ Kræver reklamation", label: "Sælger skal blot reklamere uden ugrundet ophold." }
+        ],
+        correctOptionId: "b",
+        rule: "Mindreårige kan som udgangspunkt ikke påtage sig gældsforpligtelser.",
+        explanation: "Et køb på kredit pålægger Morten en gældsforpligtelse. Som 16-årig er han umyndig, og aftalen er derfor som udgangspunkt ugyldig.",
+        hint: "Spørg om aftalen pålægger en mindreårig gæld.",
+        memory: "Umyndige kan normalt ikke stifte gæld alene."
+      }
+    ];
+
+    let currentCaseIndex = 0;
+    let score = 0;
+    let mistakes = 0;
+    let correctAnswers = 0;
+    let streak = 0;
+    let hintUsed = false;
+    let timeLeft = 600;
+    let caseStartTime = Date.now();
+    let gameStarted = false;
+    let gameEnded = false;
+    let answerHistory = [];
+    let selectedOptionId = null;
+    let decisionSubmitted = false;
+    let timerInterval = null;
+
+    const app = document.getElementById("app");
+    const totalTime = 600;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatTime(seconds) {
+      const safe = Math.max(0, seconds);
+      const mins = Math.floor(safe / 60).toString().padStart(2, "0");
+      const secs = (safe % 60).toString().padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function getCurrentLevel() {
+      return cases[currentCaseIndex]?.level || "Slut";
+    }
+
+    function headerTemplate() {
+      return `
+        <header class="header">
+          <h1>⚖️ Aftalekontrollen</h1>
+          <p class="subtitle">Vurder sagerne. Stemplet afgør aftalen.</p>
+          <p class="kicker">Inspireret af klassisk sagskontrol - nu med aftaleret.</p>
+        </header>
+      `;
+    }
+
+    function statusTemplate() {
+      const warning = timeLeft <= 60 ? " warning" : "";
+      return `
+        <section class="status-bar" aria-live="polite">
+          <span class="status-pill">📁 Sag ${Math.min(currentCaseIndex + 1, cases.length)}/${cases.length}</span>
+          <span class="status-pill">🧾 Score: ${score}</span>
+          <span class="status-pill">❌ Fejl: ${mistakes}</span>
+          <span class="status-pill timer${warning}">🕒 Tid: ${formatTime(timeLeft)}</span>
+          <span class="status-pill">🔍 Niveau: ${escapeHtml(getCurrentLevel())}</span>
+          <span class="status-pill">✅ Streak: ${streak}</span>
+          ${timeLeft <= 60 ? '<span class="status-pill timer warning">Tiden er ved at løbe ud!</span>' : ""}
+        </section>
+        <div class="progress-wrapper" aria-label="Fremdrift">
+          <div class="progress-bar" style="width: ${(currentCaseIndex / cases.length) * 100}%"></div>
+        </div>
+      `;
+    }
+
+    function renderStartScreen() {
+      clearInterval(timerInterval);
+      app.innerHTML = `
+        ${headerTemplate()}
+        <main class="start-screen">
+          <h2>Velkommen til Aftalekontrollen</h2>
+          <p>Din opgave er at gennemgå sager om aftaleindgåelse, acceptfrister, ugyldighed og fuldmagt. Læs dokumenterne grundigt, vælg den korrekte juridiske afgørelse, og hold øje med tiden.</p>
+          <div class="start-grid">
+            <div class="stat-card"><span class="muted">Antal sager</span><strong>${cases.length}</strong></div>
+            <div class="stat-card"><span class="muted">Tid</span><strong>10 min.</strong></div>
+            <div class="stat-card"><span class="muted">Formål</span><strong>Aftaleret</strong></div>
+            <div class="stat-card"><span class="muted">Tempo</span><strong>Sagsvagt</strong></div>
+          </div>
+          <div class="button-row">
+            <button class="primary-button good" type="button" onclick="startGame()">🖋️ Start vagt</button>
+          </div>
+        </main>
+      `;
+    }
+
+    function startGame() {
+      currentCaseIndex = 0;
+      score = 0;
+      mistakes = 0;
+      correctAnswers = 0;
+      streak = 0;
+      hintUsed = false;
+      timeLeft = totalTime;
+      gameStarted = true;
+      gameEnded = false;
+      answerHistory = [];
+      selectedOptionId = null;
+      decisionSubmitted = false;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
+      renderCase();
+    }
+
+    function renderCase() {
+      if (gameEnded) return;
+      if (currentCaseIndex >= cases.length) {
+        endGame();
+        return;
+      }
+
+      selectedOptionId = null;
+      decisionSubmitted = false;
+      hintUsed = false;
+      caseStartTime = Date.now();
+      const current = cases[currentCaseIndex];
+      app.innerHTML = `
+        ${headerTemplate()}
+        <div id="statusMount">${statusTemplate()}</div>
+        <main class="game-layout">
+          <section class="case-folder" aria-label="Sagsmappe">
+            <span class="folder-label">Sag ${String(current.id).padStart(2, "0")}-2026</span>
+            <h2>📁 ${escapeHtml(current.title)}</h2>
+            <dl class="case-meta">
+              <div><dt>Juridisk tema</dt><dd>${escapeHtml(current.topic)}</dd></div>
+              <div><dt>Parter</dt><dd>${escapeHtml(current.parties.offeror)} / ${escapeHtml(current.parties.offeree)}</dd></div>
+              <div><dt>Centrale datoer</dt><dd>${escapeHtml(current.dates)}</dd></div>
+              <div><dt>Kommunikationsform</dt><dd>${escapeHtml(current.communication)}</dd></div>
+              <div><dt>Niveau</dt><dd>${escapeHtml(current.level)}</dd></div>
+            </dl>
+          </section>
+
+          <section class="document-area" aria-label="Dokumenter">
+            <div id="stampMount"></div>
+            ${renderDocuments()}
+          </section>
+
+          <aside class="decision-panel" aria-label="Afgørelsespanel">
+            <h2>🖋️ Afgørelse</h2>
+            <div class="question">${escapeHtml(current.question)}</div>
+            ${renderOptions()}
+            <div class="button-row">
+              <button id="submitButton" class="primary-button" type="button" onclick="submitDecision()" disabled>⚖️ Afgør sagen</button>
+              <button id="hintButton" class="secondary-button" type="button" onclick="showHint()">🔍 Vis hint</button>
+            </div>
+            <div id="hintMount"></div>
+            <div id="feedbackMount"></div>
+          </aside>
+        </main>
+      `;
+      updateStatusBar();
+    }
+
+    function renderDocuments() {
+      const current = cases[currentCaseIndex];
+      const documentHtml = current.documents.map((doc, index) => `
+        <article class="document-card">
+          <div class="document-type"><span>${documentIcon(doc.type)} ${escapeHtml(doc.type)}</span><span>#${index + 1}</span></div>
+          <h3>${escapeHtml(doc.title)}</h3>
+          <p>${escapeHtml(doc.body)}</p>
+        </article>
+      `).join("");
+
+      return `
+        <div class="document-heading">
+          <h2>📄 Dokumenter</h2>
+          <span class="muted">${current.documents.length} bilag</span>
+        </div>
+        <div class="document-grid">${documentHtml}</div>
+      `;
+    }
+
+    function documentIcon(type) {
+      const icons = {
+        Tilbud: "📄",
+        Accept: "✅",
+        Afslag: "❌",
+        Tilbagekaldelse: "↩️",
+        Reklamation: "⚠️",
+        Poststempel: "📬",
+        Mail: "📨",
+        Ordrebekræftelse: "🧾",
+        Telefonnotat: "☎️",
+        "Internt notat": "📌",
+        Fuldmagt: "📌",
+        Vidneoplysning: "🔍",
+        Aftale: "⚖️",
+        Kravbrev: "🧾"
+      };
+      return icons[type] || "📁";
+    }
+
+    function renderOptions() {
+      const current = cases[currentCaseIndex];
+      const options = current.options.map(option => `
+        <button
+          id="option-${escapeHtml(option.id)}"
+          class="option-button"
+          type="button"
+          onclick="selectOption('${escapeHtml(option.id)}')"
+          aria-pressed="false">
+          <span class="option-stamp">${escapeHtml(option.stamp)}</span>
+          ${escapeHtml(option.label)}
+        </button>
+      `).join("");
+      return `<div class="option-list">${options}</div>`;
+    }
+
+    function selectOption(optionId) {
+      if (decisionSubmitted) return;
+      selectedOptionId = optionId;
+      document.querySelectorAll(".option-button").forEach(button => {
+        const selected = button.id === `option-${optionId}`;
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
+      document.getElementById("submitButton").disabled = false;
+    }
+
+    function submitDecision() {
+      if (!selectedOptionId || decisionSubmitted) return;
+      decisionSubmitted = true;
+
+      const current = cases[currentCaseIndex];
+      const selected = current.options.find(option => option.id === selectedOptionId);
+      const correct = selectedOptionId === current.correctOptionId;
+      const correctOption = current.options.find(option => option.id === current.correctOptionId);
+      const timeSpent = Math.max(1, Math.round((Date.now() - caseStartTime) / 1000));
+      let points = calculatePoints(correct, hintUsed, timeSpent);
+      let bonusText = "";
+
+      if (correct) {
+        correctAnswers += 1;
+        streak += 1;
+        if (streak === 3) {
+          points += 50;
+          bonusText = " Streakbonus: +50.";
+        } else if (streak === 5) {
+          points += 100;
+          bonusText = " Streakbonus: +100.";
+        }
+      } else {
+        mistakes += 1;
+        streak = 0;
+      }
+
+      score = Math.max(0, score + points);
+      answerHistory.push({
+        caseId: current.id,
+        selectedOptionId,
+        correct,
+        usedHint: hintUsed,
+        timeSpent
+      });
+
+      document.querySelectorAll(".option-button").forEach(button => button.disabled = true);
+      document.getElementById("submitButton").disabled = true;
+      document.getElementById("hintButton").disabled = true;
+
+      const feedbackMount = document.getElementById("feedbackMount");
+      const stampMount = document.getElementById("stampMount");
+      const resultClass = correct ? "correct" : "wrong";
+      const resultTitle = correct ? "✅ Korrekt afgørelse" : "❌ Fejlafgørelse";
+      const stampText = correct ? "KORREKT AFGJORT" : "FEJLAFGØRELSE";
+      const pointsLine = points >= 0 ? `+${points}` : `${points}`;
+
+      stampMount.innerHTML = `<div class="stamp ${resultClass}">${stampText}</div>`;
+      feedbackMount.innerHTML = `
+        <section class="feedback-box ${resultClass}" aria-live="polite">
+          <h3>${resultTitle}</h3>
+          <p>${escapeHtml(current.explanation)}</p>
+          <p><strong>Regel:</strong> ${escapeHtml(current.rule)}</p>
+          <p><strong>Huskeregel:</strong> ${escapeHtml(current.memory)}</p>
+          <p><strong>Point:</strong> ${pointsLine}.${bonusText} Tid brugt: ${timeSpent} sek.</p>
+          ${correct ? "" : `<p><strong>Dit valg:</strong> ${escapeHtml(selected.label)}</p><p><strong>Korrekt svar:</strong> ${escapeHtml(correctOption.label)}</p>`}
+          <button class="primary-button good" type="button" onclick="nextCase()">${currentCaseIndex + 1 === cases.length ? "🏁 Afslut vagt" : "📁 Næste sag"}</button>
+        </section>
+      `;
+      updateStatusBar();
+    }
+
+    function showHint() {
+      if (hintUsed || decisionSubmitted) return;
+      hintUsed = true;
+      score = Math.max(0, score - 20);
+      const current = cases[currentCaseIndex];
+      document.getElementById("hintButton").disabled = true;
+      document.getElementById("hintMount").innerHTML = `
+        <div class="hint-box" role="note">
+          <strong>Hint:</strong> ${escapeHtml(current.hint)}
+        </div>
+      `;
+      updateStatusBar();
+    }
+
+    function nextCase() {
+      currentCaseIndex += 1;
+      if (currentCaseIndex >= cases.length) {
+        endGame();
+      } else {
+        renderCase();
+      }
+    }
+
+    function updateStatusBar() {
+      const mount = document.getElementById("statusMount");
+      if (mount && gameStarted && !gameEnded) {
+        mount.innerHTML = statusTemplate();
+      }
+    }
+
+    function updateTimer() {
+      if (!gameStarted || gameEnded) return;
+      timeLeft -= 1;
+      updateStatusBar();
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        endGame();
+      }
+    }
+
+    function calculatePoints(correct, usedHint, timeSpent) {
+      if (!correct) return -40;
+      let points = usedHint ? 70 : 100;
+      if (timeSpent <= 30) points += 20;
+      return points;
+    }
+
+    function endGame() {
+      gameEnded = true;
+      gameStarted = false;
+      clearInterval(timerInterval);
+      renderEndScreen();
+    }
+
+    function getRank() {
+      if (score >= 1000 && mistakes <= 1) return "Chefjurist i Aftalekontrollen";
+      if (score >= 750 && mistakes <= 3) return "Sagsbehandler med skarpt blik";
+      if (score >= 450) return "Juridisk assistent";
+      return "Ny praktikant";
+    }
+
+    function learningFeedback() {
+      const missed = answerHistory.filter(item => !item.correct).map(item => cases.find(c => c.id === item.caseId)?.topic);
+      if (missed.length === 0 && answerHistory.length === cases.length) {
+        return "Du traf alle afgørelser korrekt. Du har et stærkt greb om både acceptfrister, tilbagekaldelse og ugyldighed.";
+      }
+      if (missed.some(topic => topic && topic.includes("§ 4")) || missed.some(topic => topic && topic.includes("§ 6"))) {
+        return "Du er godt på vej, men bør øve reklamationspligt ved forsinket og uoverensstemmende accept.";
+      }
+      if (missed.some(topic => topic && (topic.includes("Kundskab") || topic.includes("Komme frem")))) {
+        return "Øv især forskellen på komme frem og komme til kundskab. Den forskel afgør flere sager.";
+      }
+      if (missed.some(topic => topic && (topic.includes("Ugyldighed") || topic.includes("Umyndighed")))) {
+        return "Du kan med fordel træne ugyldighedsregler og betydningen af god eller ond tro.";
+      }
+      return "Du har et solidt overblik. Gennemgå fejlene og læg mærke til, hvilken regel der udløser afgørelsen.";
+    }
+
+    function renderEndScreen() {
+      const used = totalTime - timeLeft;
+      const rank = getRank();
+      app.innerHTML = `
+        ${headerTemplate()}
+        <main class="end-screen">
+          <h2>🏁 Vagten er slut</h2>
+          <p>${escapeHtml(learningFeedback())}</p>
+          <div class="end-grid">
+            <div class="stat-card"><span class="muted">Score</span><strong>${score}</strong></div>
+            <div class="stat-card"><span class="muted">Korrekte</span><strong>${correctAnswers}/${cases.length}</strong></div>
+            <div class="stat-card"><span class="muted">Fejl</span><strong>${mistakes}</strong></div>
+            <div class="stat-card"><span class="muted">Tid brugt</span><strong>${formatTime(used)}</strong></div>
+          </div>
+          <div class="stat-card">
+            <span class="muted">Rang</span>
+            <strong>${escapeHtml(rank)}</strong>
+          </div>
+          <div class="button-row">
+            <button class="primary-button good" type="button" onclick="restartGame()">🖋️ Spil igen</button>
+            <button class="secondary-button" type="button" onclick="renderReview()">🔍 Gennemgå mine fejl</button>
+          </div>
+          <div id="reviewMount"></div>
+        </main>
+      `;
+    }
+
+    function renderReview() {
+      const wrongAnswers = answerHistory.filter(item => !item.correct);
+      const reviewMount = document.getElementById("reviewMount");
+      if (!wrongAnswers.length) {
+        reviewMount.innerHTML = `
+          <section class="review-list">
+            <h2>✅ Ingen fejl at gennemgå</h2>
+            <p>Alle sager blev afgjort korrekt. Det er en ren sagsmappe.</p>
+          </section>
+        `;
+        return;
+      }
+
+      const items = wrongAnswers.map(item => {
+        const caseItem = cases.find(c => c.id === item.caseId);
+        const selected = caseItem.options.find(option => option.id === item.selectedOptionId);
+        const correct = caseItem.options.find(option => option.id === caseItem.correctOptionId);
+        return `
+          <article class="review-item">
+            <h3>Sag ${caseItem.id}: ${escapeHtml(caseItem.title)}</h3>
+            <p><strong>Dit svar:</strong> ${escapeHtml(selected.label)}</p>
+            <p><strong>Korrekt svar:</strong> ${escapeHtml(correct.label)}</p>
+            <p><strong>Forklaring:</strong> ${escapeHtml(caseItem.explanation)}</p>
+            <p><strong>Huskeregel:</strong> ${escapeHtml(caseItem.memory)}</p>
+          </article>
+        `;
+      }).join("");
+
+      reviewMount.innerHTML = `
+        <section class="review-list">
+          <h2>🔍 Gennemgang af fejl</h2>
+          ${items}
+        </section>
+      `;
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>
